@@ -86,6 +86,50 @@ export default function Leads() {
     };
   }, [navigate]);
 
+  // Refresh leads when the WebSocket connects or reports a change.
+  useEffect(() => {
+    if (!lastMessage) return;
+
+    if (!['connected', 'leadCreated', 'leadDeleted'].includes(lastMessage.type)) {
+      return;
+    }
+
+    const controller = new AbortController();
+
+    async function synchronizeLeads() {
+      try {
+        const response = await fetch('/api/leads', {
+          credentials: 'same-origin',
+          signal: controller.signal,
+        });
+
+        if (response.status === 401) {
+          navigate('/', { replace: true });
+          return;
+        }
+
+        if (!response.ok) {
+          throw new Error('Unable to synchronize leads.');
+        }
+
+        const data = await response.json();
+
+        if (!controller.signal.aborted) {
+          setLeads(data);
+          setError('');
+        }
+      } catch (err) {
+        if (err.name !== 'AbortError') {
+          setError(err.message);
+        }
+      }
+    }
+
+    synchronizeLeads();
+
+    return () => controller.abort();
+  }, [lastMessage, navigate]);
+
   // Calculate dashboard statistics.
   const statistics = useMemo(() => {
     const purchases = leads.filter(
@@ -173,7 +217,11 @@ export default function Leads() {
         throw new Error(data.msg || 'Unable to save lead.');
       }
 
-      setLeads((previous) => [...previous, data]);
+      setLeads((previous) => [
+        ...previous.filter((lead) => lead.id !== data.id),
+        data,
+      ]);
+
       setShowAddLead(false);
     } catch (err) {
       setError(err.message);
@@ -288,7 +336,26 @@ export default function Leads() {
           >
             <Icon name="plus" /> Add Lead
           </button>
-        </section>
+                </section>
+
+        <div className="live-update-bar" role="status">
+          <div className={`live-status ${status}`}>
+            <span className="live-status-dot" />
+
+            {status === 'connected'
+              ? 'Live updates active'
+              : status === 'connecting'
+                ? 'Connecting...'
+                : 'Reconnecting...'}
+          </div>
+
+          {lastMessage?.timestamp && (
+            <span className="live-update-message">
+              {lastMessage.message} ·{' '}
+              {new Date(lastMessage.timestamp).toLocaleTimeString()}
+            </span>
+          )}
+        </div>
 
         <section className="dashboard-stats" aria-label="Pipeline statistics">
           {[
