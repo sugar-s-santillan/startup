@@ -105,3 +105,28 @@ export function peerProxy(httpServer) {
 
   return wss;
 }
+
+export async function broadcastToOwner(wss, owner, event) {
+  const message = JSON.stringify(event);
+
+  for (const socket of wss.clients) {
+    if (
+      socket.owner !== owner ||
+      socket.readyState !== WebSocket.OPEN
+    ) {
+      continue;
+    }
+
+    try {
+      const user = await DB.getUserByToken(socket.tokenHash);
+
+      if (user?.email === owner && socket.readyState === WebSocket.OPEN) {
+        socket.send(message);
+      } else {
+        socket.terminate();
+      }
+    } catch {
+      socket.terminate();
+    }
+  }
+}

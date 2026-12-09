@@ -4,6 +4,7 @@ import { v4 as uuidv4 } from 'uuid';
 import cookieParser from 'cookie-parser';
 import { randomBytes, createHash } from 'node:crypto';
 import * as DB from './database.js';
+import { peerProxy, broadcastToOwner } from './peerProxy.js';
 
 const app = express();
 const port = process.argv.length > 2 ? process.argv[2] : 4000;
@@ -241,6 +242,12 @@ apiRouter.post('/leads', verifyAuth, async (req, res) => {
   await DB.addLead(lead);
 
   res.status(201).json(lead);
+
+  void broadcastToOwner(wss, req.user.email, {
+    type: 'leadCreated',
+    message: 'A new lead was added to your pipeline',
+    timestamp: new Date().toISOString(),
+  });
 });
 
 
@@ -293,11 +300,15 @@ app.get(/.*/, (_req, res) => {
 
 // Refuse to accept requests until MongoDB and its indexes are ready.
 let server;
+let wss;
+
 try {
   await DB.connect();
   server = app.listen(port, () => {
-    console.log(`Startup service listening on port ${port}`);
+  console.log(`Startup service listening on port ${port}`);
   });
+
+  wss = peerProxy(server);
 } catch {
   console.error('Database startup failed. Check service/dbConfig.json, Atlas database permissions, Network Access, DNS, and TLS trust.');
   await DB.close();
@@ -306,7 +317,20 @@ try {
 
 for (const signal of ['SIGINT', 'SIGTERM']) {
   process.once(signal, () => {
-    if (server) server.close(async () => { await DB.close(); });
-    else void DB.close();
+    if (wss) {
+      for (const socket of wss.clients) {
+        socket.terminate();
+      }
+
+      wss.close();
+    }
+
+    if (server) {
+      server.close(async () => {
+        await DB.close();
+      });
+    } else {
+      void DB.close();
+    }
   });
 }
