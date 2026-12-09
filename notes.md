@@ -209,3 +209,24 @@ I also learned how database indexes work, how BCrypt protects passwords, and how
 The Leads dashboard now supports creating and deleting records, searching, filtering, sorting, analytics, and CSV exports.
 
 The most important lesson was understanding how the frontend, backend, and database work together to create a persistent web application.
+
+
+## WebSocket
+
+- WebSocket provides persistent, bidirectional communication between clients and servers.
+- Unlike HTTP, WebSocket allows the server to send information without waiting for a client request.
+- The WebSocket connection begins with an HTTP upgrade handshake.
+- The `ws` package provides WebSocket functionality in Node.js.
+- WebSocket can share the same HTTP server as Express.
+- PeerProxy broadcasts messages to connected clients while excluding the original sender.
+- Ping and pong messages verify that connections are still active.
+- JSON.stringify() serializes messages, and JSON.parse() converts them back into JavaScript objects.
+- Vite requires a WebSocket proxy with `ws: true` during development.
+- Chrome DevTools provides a WebSocket message inspector under the Network tab.
+- Production applications should use WSS for encrypted WebSocket communication.
+
+### Simon WebSocket
+
+I configured and deployed Simon WebSocket to my AWS EC2 instance. I also upgraded the MongoDB driver and resolved all reported npm dependency vulnerabilities.
+
+Production URL: https://simon.sugarsantillan.com
