@@ -2,14 +2,17 @@ import { WebSocketServer, WebSocket } from 'ws';
 import { createHash } from 'node:crypto';
 import * as DB from './database.js';
 
-export function peerProxy(httpServer) {
+export function peerProxy(httpServer, { getUserByToken = DB.getUserByToken, heartbeatMs = 10000 } = {}) {
   const wss = new WebSocketServer({
     noServer: true,
     maxPayload: 4096,
   });
 
   httpServer.on('upgrade', async (request, socket, head) => {
+    // Authentication is asynchronous; handle disconnects during the lookup.
+    socket.on('error', () => socket.destroy());
     const reject = () => {
+      if (socket.destroyed) return;
       socket.write('HTTP/1.1 401 Unauthorized\r\n\r\n');
       socket.destroy();
     };
@@ -42,11 +45,13 @@ export function peerProxy(httpServer) {
         .update(token)
         .digest('hex');
 
-      const user = await DB.getUserByToken(tokenHash);
+      const user = await getUserByToken(tokenHash);
 
       if (!user) {
         return reject();
       }
+
+      if (socket.destroyed) return;
 
       wss.handleUpgrade(request, socket, head, (ws) => {
         ws.owner = user.email;
@@ -76,28 +81,35 @@ export function peerProxy(httpServer) {
     }));
   });
 
+  let checking = false;
   const heartbeat = setInterval(async () => {
-    for (const socket of wss.clients) {
-      if (!socket.isAlive) {
-        socket.terminate();
-        continue;
-      }
-
-      try {
-        const user = await DB.getUserByToken(socket.tokenHash);
-
-        if (!user || user.email !== socket.owner) {
+    if (checking) return;
+    checking = true;
+    try {
+      for (const socket of wss.clients) {
+        if (!socket.isAlive) {
           socket.terminate();
           continue;
         }
 
-        socket.isAlive = false;
-        socket.ping();
-      } catch {
-        socket.terminate();
+        try {
+          const user = await getUserByToken(socket.tokenHash);
+
+          if (!user || user.email !== socket.owner) {
+            socket.terminate();
+            continue;
+          }
+
+          socket.isAlive = false;
+          socket.ping();
+        } catch {
+          socket.terminate();
+        }
       }
+    } finally {
+      checking = false;
     }
-  }, 10000);
+  }, heartbeatMs);
 
   wss.on('close', () => {
     clearInterval(heartbeat);
@@ -106,7 +118,7 @@ export function peerProxy(httpServer) {
   return wss;
 }
 
-export async function broadcastToOwner(wss, owner, event) {
+export async function broadcastToOwner(wss, owner, event, getUserByToken = DB.getUserByToken) {
   const message = JSON.stringify(event);
 
   for (const socket of wss.clients) {
@@ -118,7 +130,7 @@ export async function broadcastToOwner(wss, owner, event) {
     }
 
     try {
-      const user = await DB.getUserByToken(socket.tokenHash);
+      const user = await getUserByToken(socket.tokenHash);
 
       if (user?.email === owner && socket.readyState === WebSocket.OPEN) {
         socket.send(message);
