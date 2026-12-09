@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import PageLayout from '../components/PageLayout.jsx';
 import FormInput from '../components/FormInput.jsx';
 
@@ -29,13 +30,57 @@ const lenders = [
 ];
 
 export default function Pricing() {
-  const [loanProduct, setLoanProduct] = useState('dscr');
-  const [propertyType, setPropertyType] = useState('singleFamily');
-  const [loanType, setLoanType] = useState('purchase');
+  const [loanProduct, setLoanProduct] = useState('');
+  const [propertyType, setPropertyType] = useState('');
+  const [loanType, setLoanType] = useState('');
   const [propertyValue, setPropertyValue] = useState('');
   const [loanAmount, setLoanAmount] = useState('');
   const [creditScore, setCreditScore] = useState('');
-  const [refinanceType, setRefinanceType] = useState('cashOut');
+  const [refinanceType, setRefinanceType] = useState('');
+
+  const { leadId } = useParams();
+  const navigate = useNavigate();
+  const [borrower, setBorrower] = useState({});
+  const [loadState, setLoadState] = useState({ id: null, loading: true, error: '' });
+
+  useEffect(() => {
+    if (!leadId) return;
+    const controller = new AbortController();
+    setLoadState({ id: leadId, loading: true, error: '' });
+    async function loadLead() {
+      try {
+        const response = await fetch(`/api/leads/${encodeURIComponent(leadId)}`, {
+          credentials: 'same-origin', cache: 'no-store', signal: controller.signal,
+        });
+        if (controller.signal.aborted) return;
+        if (response.status === 401) {
+          navigate('/', { replace: true });
+          return;
+        }
+        if (response.status === 404) throw new Error('Lead not found. It may have been removed.');
+        if (response.status === 400) throw new Error('Invalid lead ID.');
+        if (!response.ok) throw new Error('Unable to load borrower information.');
+        const lead = await response.json();
+        if (controller.signal.aborted) return;
+        setBorrower(lead);
+        setCreditScore(lead.creditScore ?? '');
+        setLoanAmount(lead.loanAmount ?? '');
+        setPropertyValue(lead.propertyValue ?? '');
+        setLoanType(['purchase', 'refinance'].includes(lead.loanType?.toLowerCase())
+          ? lead.loanType.toLowerCase() : '');
+        setLoanProduct(['dscr', 'bridge'].includes(lead.loanProduct) ? lead.loanProduct : '');
+        setPropertyType(['singleFamily', 'twoToFour', 'condo'].includes(lead.propertyType) ? lead.propertyType : '');
+        setRefinanceType(['cashOut', 'rateTerm'].includes(lead.refinanceType) ? lead.refinanceType : '');
+        setLoadState({ id: leadId, loading: false, error: '' });
+      } catch (err) {
+        if (!controller.signal.aborted) {
+          setLoadState({ id: leadId, loading: false, error: err.message });
+        }
+      }
+    }
+    void loadLead();
+    return () => controller.abort();
+  }, [leadId, navigate]);
 
   // Automatically calculate loan-to-value.
   const ltv =
@@ -45,6 +90,11 @@ export default function Pricing() {
 
   // Require valid loan inputs before evaluating lenders.
   const hasValidLoan =
+    ['purchase', 'refinance'].includes(loanType) &&
+    Boolean(loanProduct) && Boolean(propertyType) &&
+    (loanType !== 'refinance' || Boolean(refinanceType)) &&
+    [propertyValue, loanAmount, creditScore].every((value) => Number.isFinite(Number(value))) &&
+    Number.isInteger(Number(creditScore)) &&
     Number(propertyValue) > 0 &&
     Number(loanAmount) > 0 &&
     Number(creditScore) >= 300 &&
@@ -104,6 +154,24 @@ export default function Pricing() {
     (lender) => lender.eligible
   ).length;
 
+  if (!leadId || loadState.id !== leadId || loadState.loading || loadState.error) {
+    const loading = leadId && (loadState.id !== leadId || loadState.loading);
+    return (
+      <PageLayout showBackButton>
+        <div className="page-container">
+          <section className="content-card table-state">
+            <h1>Loan Pricing</h1>
+            <p role={loadState.error && !loading ? 'alert' : 'status'}>
+              {!leadId ? 'Select a borrower from your leads to view pricing.'
+                : loading ? 'Loading borrower information…' : loadState.error}
+            </p>
+            <Link to="/leads" className="table-link">Back to leads</Link>
+          </section>
+        </div>
+      </PageLayout>
+    );
+  }
+
   return (
     <PageLayout showBackButton>
       <div className="page-container">
@@ -125,49 +193,25 @@ export default function Pricing() {
           <section className="content-card">
             <div className="card-heading">
               <h2>Borrower profile</h2>
-              <p>Sample borrower and property information</p>
+              <p>Selected borrower and property information</p>
             </div>
 
             <div className="loan-details">
-              <div className="detail-item">
-                <span>Loan Officer</span>
-                <strong>Leo</strong>
-              </div>
-
-              <div className="detail-item">
-                <span>Full Name</span>
-                <strong>John Doe</strong>
-              </div>
-
-              <div className="detail-item">
-                <span>Email</span>
-                <strong>john.doe@email.com</strong>
-              </div>
-
-              <div className="detail-item">
-                <span>Phone</span>
-                <strong>(512) 555-5555</strong>
-              </div>
-
-              <div className="detail-item">
-                <span>Address</span>
-                <strong>2855 Ridgemont Drive</strong>
-              </div>
-
-              <div className="detail-item">
-                <span>City</span>
-                <strong>Austin</strong>
-              </div>
-
-              <div className="detail-item">
-                <span>State</span>
-                <strong>Texas</strong>
-              </div>
-
-              <div className="detail-item">
-                <span>ZIP</span>
-                <strong>78704</strong>
-              </div>
+              {[
+                ['loanOfficer', 'Loan Officer'], ['fullName', 'Full Name'],
+                ['email', 'Email'], ['phone', 'Phone'], ['address', 'Address'],
+                ['city', 'City'], ['state', 'State'], ['zip', 'ZIP'], ['dateAdded', 'Date Added'],
+              ].map(([field, label]) => (
+                <FormInput
+                  key={field}
+                  id={`borrower-${field}`}
+                  label={label}
+                  value={borrower[field] ?? ''}
+                  onChange={(event) => setBorrower((previous) => ({
+                    ...previous, [field]: event.target.value,
+                  }))}
+                />
+              ))}
             </div>
           </section>
 
@@ -218,7 +262,6 @@ export default function Pricing() {
                 label="Property Value"
                 id="propertyValue"
                 type="number"
-                placeholder="250000"
                 value={propertyValue}
                 onChange={(event) =>
                   setPropertyValue(event.target.value)
@@ -229,7 +272,6 @@ export default function Pricing() {
                 label="Loan Amount"
                 id="loanAmount"
                 type="number"
-                placeholder="200000"
                 value={loanAmount}
                 onChange={(event) =>
                   setLoanAmount(event.target.value)
@@ -250,6 +292,7 @@ export default function Pricing() {
                       setRefinanceType(event.target.value)
                     }
                   >
+                    <option value="">Select an option</option>
                     <option value="cashOut">Cash-Out</option>
                     <option value="rateTerm">Rate and Term</option>
                   </select>
@@ -269,6 +312,7 @@ export default function Pricing() {
                     setLoanProduct(event.target.value)
                   }
                 >
+                  <option value="">Select an option</option>
                   <option value="dscr">
                     DSCR 30-Year Fixed
                   </option>
@@ -291,6 +335,7 @@ export default function Pricing() {
                     setPropertyType(event.target.value)
                   }
                 >
+                  <option value="">Select an option</option>
                   <option value="singleFamily">
                     Single-Family Residence
                   </option>
@@ -307,7 +352,6 @@ export default function Pricing() {
                 label="Borrower Credit Score"
                 id="creditScore"
                 type="number"
-                placeholder="720"
                 value={creditScore}
                 onChange={(event) =>
                   setCreditScore(event.target.value)
@@ -349,7 +393,7 @@ export default function Pricing() {
             {!hasValidLoan ? (
               <div className="table-state">
                 <h3>Your lender matches will appear here</h3>
-                <p>Enter a valid property value, loan amount, and credit score to evaluate lenders.</p>
+                <p>Complete the loan scenario, including a valid property value, loan amount, and credit score, to evaluate lenders.</p>
               </div>
             ) : (
               <table className="lender-table">

@@ -426,7 +426,7 @@ export default function Leads() {
                     <td>{lead.dateAdded}</td>
                     <td>
                       <Link
-                        to="/pricing"
+                        to={`/pricing/${encodeURIComponent(lead.id)}`}
                         className="table-link"
                       >
                         View pricing <Icon name="arrow" />

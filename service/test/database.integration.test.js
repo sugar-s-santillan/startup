@@ -75,8 +75,13 @@ test('Atlas authentication, ownership, and restart persistence', { skip: !enable
     assert.equal(lead.fullName, 'Fictional Test Borrower'); assert.equal(lead.creditScore, '720');
     assert.equal(lead.loanType, 'Purchase'); assert.equal(lead.loanAmount, '250000'); assert.ok(lead.dateAdded);
     assert.deepEqual((await request('/leads', { cookie })).data, [lead]);
+    assert.deepEqual((await request(`/leads/${lead.id}`, { cookie })).data, lead);
     const other = (await request('/auth/login', { method: 'POST', body: { email: emails[1], password } })).cookie.split(';')[0];
     assert.deepEqual((await request('/leads', { cookie: other })).data, []);
+    await request(`/leads/${lead.id}`, { cookie: other, status: 404 });
+    await request(`/leads/${lead.id}`, { status: 401 });
+    await request('/leads/invalid', { cookie, status: 400 });
+    await request(`/leads/${randomUUID()}`, { cookie, status: 404 });
     await request(`/leads/${lead.id}`, { method: 'PATCH', cookie: other, body: { owner: emails[1] }, status: 404 });
     await stop(backend); await start();
     assert.deepEqual((await request('/leads', { cookie })).data, [lead]);

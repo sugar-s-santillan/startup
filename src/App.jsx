@@ -43,6 +43,14 @@ export default function App() {
             </ProtectedRoute>
           }
         />
+        <Route
+          path="/pricing/:leadId"
+          element={
+            <ProtectedRoute>
+              <Pricing />
+            </ProtectedRoute>
+          }
+        />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </BrowserRouter>

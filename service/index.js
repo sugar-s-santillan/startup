@@ -1,6 +1,6 @@
 import express from 'express';
 import bcrypt from 'bcryptjs';
-import { v4 as uuidv4 } from 'uuid';
+import { v4 as uuidv4, validate as isUuid } from 'uuid';
 import cookieParser from 'cookie-parser';
 import { randomBytes, createHash } from 'node:crypto';
 import * as DB from './database.js';
@@ -200,6 +200,16 @@ apiRouter.get('/leads', verifyAuth, async (req, res) => {
   const userLeads = await DB.getLeads(req.user.email);
 
   res.json(userLeads);
+});
+
+// Look up the selected borrower within the authenticated account only.
+apiRouter.get('/leads/:id', verifyAuth, async (req, res) => {
+  if (!isUuid(req.params.id)) {
+    return res.status(400).json({ msg: 'Invalid lead ID' });
+  }
+  const lead = await DB.getLead(req.params.id, req.user.email);
+  if (!lead) return res.status(404).json({ msg: 'Lead not found' });
+  res.set('Cache-Control', 'no-store').json(lead);
 });
 
 // Create a new lead

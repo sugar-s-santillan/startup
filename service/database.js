@@ -46,3 +46,6 @@ export function addLead(lead) { return leads.insertOne({ ...lead }); }
 export function deleteLead(id, owner) {
   return leads.deleteOne({ id, owner });
 }
+export function getLead(id, owner) {
+  return leads.findOne({ id, owner }, { projection: { _id: 0 } });
+}
