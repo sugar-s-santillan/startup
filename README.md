@@ -1,299 +1,447 @@
 # Mortgage - Underwriting Matrix
 
-[My Notes](notes.md)
+Developed by Sugar Santillan for BYU CS 260.
+
+- [Live Application](https://startup.sugarsantillan.com)
+- [GitHub Repository](https://github.com/sugar-s-santillan/startup)
+- [Simon Application](https://simon.sugarsantillan.com)
+- [My Notes](notes.md)
 
 ## Purpose
 
-The purpose of this application is to improve an existing webpage within the company portal I work with. The portal is currently used to manage mortgage leads and active mortgage loans. When a loan officer selects a lead, they can access that lead’s profile, which contains information collected through a third-party advertising company.
+The purpose of this application is to improve an existing webpage within the company portal I work with. The portal is currently used to manage mortgage leads and active mortgage loans. When a loan officer selects a lead, they can access that lead's profile, which contains information collected through a third-party advertising company.
 
-The existing lead profile also includes a pricing calculator that was intended to help loan officers estimate potential loan terms, such as interest rates, loan length, and monthly payments. However, the calculator is currently broken and is not practical to maintain because mortgage pricing depends on too many variables for a simple calculator to accurately account for.
+The existing lead profile also includes a pricing calculator that was intended to help loan officers estimate potential loan terms. However, mortgage pricing depends on too many variables for a simple calculator to accurately account for.
 
-My goal is to redesign this portion of the webpage and replace the pricing calculator with an underwriting guideline matrix. One of the biggest challenges loan officers currently face is determining which lenders a borrower may qualify with before attempting to price the loan. The guideline matrix will use information about the borrower and loan to rule out lenders whose requirements are not met. It will also consolidate important lender guidelines into one location, allowing loan officers to quickly compare available options and determine where a borrower is most likely to qualify.
+My goal is to replace this portion of the webpage with an underwriting guideline matrix. One of the biggest challenges loan officers face is determining which lenders a borrower may qualify with before attempting to price the loan.
 
-Ultimately, this improvement is intended to make the qualification and pricing process faster, simpler, and more organized for loan officers.
+The guideline matrix uses information about the borrower and loan to identify lenders whose requirements are not met. It consolidates important lender guidelines into one location, allowing loan officers to quickly compare available options.
 
+Ultimately, this improvement is intended to make the qualification and pricing process faster, simpler, and more organized.
 
-> AI was used to revise and summarize the Purpose section. 
+> AI was used to revise and summarize the Purpose section.
 
+## Elevator Pitch
 
-### Elevator pitch
+This project improves an existing mortgage lead portal by replacing an ineffective pricing calculator with an underwriting guideline matrix that helps loan officers quickly determine which lenders a borrower may qualify with.
 
-This project will improve our existing mortgage lead portal by replacing an ineffective pricing calculator with an underwriting guideline matrix that helps loan officers quickly determine which lenders a borrower may qualify with. Instead of searching through lender guidelines or relying on trial and error, loan officers will have the most important qualification criteria consolidated in one place.
+Instead of searching through lender guidelines or relying on trial and error, loan officers have important qualification criteria consolidated in one place.
 
-The return on investment comes primarily from saving time, reducing qualification errors, and helping loan officers move leads through the mortgage process more efficiently. It also serves as a learning tool, allowing newer loan officers to become familiar with lender guidelines and understand why a borrower does or does not qualify for certain loan products. Ultimately, the application will make the mortgage process faster while helping loan officers become more knowledgeable and self-sufficient. If this helps one loan officer close one more loan a year, then would have already been worth it.
+The return on investment comes primarily from saving time, reducing qualification errors, and helping loan officers move leads through the mortgage process more efficiently. It also serves as a learning tool, allowing newer loan officers to understand why borrowers qualify or do not qualify for certain loan products.
 
-> AI was used to revise and summarize the Elevator pitch section. 
+If this application helps one loan officer close one additional loan per year, it will have already been worth developing.
 
+> AI was used to revise and summarize the Elevator Pitch section.
 
-### Design
+## Design
 
+### Figma Design
 
-**Images wrapped in URL so that they don't take up the entire screen**
+[View Figma Design](images/Screenshot%202026-09-08%20at%208.57.32 AM.png)
 
-[![Figma Image](image_url)](images/Screenshot%202026-09-08%20at%208.57.32 AM.png)
+### Original Hand-Drawn Design
 
+[View Hand-Drawn Outline](images/IMG_6722.HEIC)
 
-[![Handdrawn Outline](image_url)](images/IMG_6722.HEIC)
+The Figma design was created based on our existing webpage. My goal was to expand the webpage by adding an underwriting guideline matrix that uses borrower information and eligibility criteria to identify lenders that may be appropriate for a loan.
 
-The Figma file embedded above was created based on our existing webpage, so some of the functionality shown in the design is already part of the current system. My goal is to expand the existing webpage by adding the third section shown at the bottom of the design. This new section will use the borrower’s information and eligibility criteria to filter out lenders they do not qualify for. The Figma file provides the most accurate representation of what I plan to implement.
+The hand-drawn outline served as an initial rough draft before developing the more detailed Figma design.
 
-The hand-drawn outline embedded above is a simpler representation of the same concept. It served as an initial rough draft that helped me organize my ideas and establish the basic structure before developing the more detailed Figma design.
+> AI was used to revise and summarize the Design section.
 
-> AI was used to revise and summarize the Design section. 
+## Key Features
 
+- User registration, login, and logout.
+- Secure, persistent user authentication.
+- Mortgage lead creation and deletion.
+- User-specific mortgage lead storage.
+- Lead searching, sorting, and filtering.
+- Dashboard statistics and loan volume calculations.
+- CSV export of mortgage leads.
+- Borrower and property information.
+- Interactive loan-to-value calculations.
+- Underwriting guideline matrix.
+- Automatic lender eligibility evaluation.
+- Explanations for lender disqualification.
+- Real-time lead synchronization through WebSocket.
+- Live connection status and activity notifications.
+- Responsive desktop and mobile layouts.
 
+The lender matrix demonstrates qualification logic using sample lender guidelines. It is not intended to provide actual mortgage pricing or final underwriting decisions.
 
-### Key features
+## Technologies
 
-- It will display Borrower and Property Information. It has an overview of all the information that is needed to successfully contact a borrower. We'll cut down on the information displayed to just what's absolutely necessary to price out a lead.
-- The Pricing Calculator will feature quick calculations that are normally done for loan officers such as LTV, Funds required, estimated mortgage payment, cash flow, etc. This heavily speeds up the mental load and time to respond to a borrower. 
-- The Lender Matrix will be the greatest feature. It compares the borrower and property against underwriting requirements from multiple lenders. It identifies and eliminates lenders when the loan does not meet their minimum underwriting requirements and more importantly it shows why a lender was eliminated, such as minimum credit score, minimum loan amount, property value, number of units, recent mortgage late payments, or listing history.
-- It also will flag situations and give the loan officer warnings throughout the three sections. Essentially a section for stuff to look out for.
-
-
-
-
-### Technologies
-
-I am going to use the required technologies in the following ways.
-
-- **HTML** - HTML will provide the backbone structure of the application. It will contain the three different sections as well as hold the information and loan details. 
-- **CSS** - CSS will add flavor and style to the HTML backbone. I am going to utilize the already existing CSS color scheme and palette used at our company. I will also use the font, spacing, indicators, etc. Something I personally want to add is animations. When a lender is no longer applicable, I want it to light up red and phase away. So it reorganizes itself alongside changing colors. 
-- **React** - React will be the frontend framework used to engage with the user (loan officer). It will be used for components, displaying information/warnings. and update the webpage as changes are made. React will reactively update the webpage as information changes. React routing will also be used to navigate between pages such as the lead list and individual lead profiles.
-- **Service** - I will use AWS to host and Node.js as a backend service layer that will provide server functionality. It will handle retrieving and sending data through API's. The backend will provide endopoints for obtaining lead information. The backend will also call a third-party API to retrieve mortgage rates to indicate whether our base rate for pricing is accurate.
-- **DB/Login** - MongoDB Atlas stores user email addresses, BCrypt password hashes, expiring session token hashes, and mortgage leads associated with their owner.
-- **WebSocket** - Websockets will allow us to update the webpage real time so that when a new lead comes through the loan officer receives it. Thus, prevening multiple users from handling the same lead. It will also provide constant information for the user in case any changes are needed. 
-
-> AI was barely used to revise and summarize the Technologies section (minor help). 
-
+| Technology | Implementation |
+| --- | --- |
+| HTML | Provides the structure of the application through semantic HTML and JSX. |
+| CSS | Provides styling, responsive layouts, tables, forms, and visual indicators. |
+| Tailwind CSS | Provides utility classes for layout and responsive design. |
+| JavaScript | Handles application logic, calculations, validation, and interactivity. |
+| React | Provides reusable components, state management, hooks, and routing. |
+| Vite | Provides the development server, API proxy, WebSocket proxy, and production bundling. |
+| Node.js | Runs the backend JavaScript application. |
+| Express | Provides HTTP API endpoints and serves the production frontend. |
+| MongoDB Atlas | Stores user accounts, authentication sessions, and mortgage leads. |
+| BCrypt | Securely hashes user passwords. |
+| WebSocket | Provides real-time lead synchronization and activity notifications. |
+| Third-party API | Retrieves programming quotes displayed in the application. |
+| AWS EC2 | Hosts the production application. |
+| Caddy | Provides reverse proxying and HTTPS support. |
+| PM2 | Manages the production Node.js process. |
+| GitHub | Provides version control and source code management. |
 
 ## 🚀 Specification Deliverable
 
-> [!NOTE]
-> Fill in this sections as the submission artifact for this deliverable. You can refer to this [example](https://github.com/webprogramming260/startup-example/blob/main/README.md) for inspiration.
+- [x] I completed the prerequisites for this deliverable (Git commit requirement).
+- [x] Proper use of Markdown.
+- [x] A concise and compelling elevator pitch.
+- [x] Description of key features.
+- [x] Description of how each required technology will be used, including the third-party API and WebSocket.
+- [x] Rough sketches and design references for the application.
 
-For this deliverable I did the following. I checked the box `[x]` and added a description for things I completed.
+## 🚀 AWS Deliverable
 
-- [x] I completed the prerequisites for this deliverable (Git commit requirement)
-- [x] Proper use of Markdown
-- [x] A concise and compelling elevator pitch
-- [x] Description of key features
-- [x] Description of how you will use each technology including your 3rd party API and use of WebSocket
-- [x] One or more rough sketches of your application. Images must be embedded in this file using Markdown image references.
+- [x] **Rented EC2 server** - Created an AWS EC2 instance using the CS 260 AMI.
+- [x] **Leased domain name** - Registered sugarsantillan.com through AWS Route 53.
+- [x] **Server accessible** - Configured DNS records, Caddy, HTTPS certificates, and reverse proxying.
 
-## 🚀 AWS deliverable
+Domain: https://sugarsantillan.com
 
-For this deliverable I did the following. I checked the box `[x]` and added a description for things I completed.
+## 🚀 HTML Deliverable
 
-- [x] **Rented EC2 server** - I did complete this part of the deliverable.
-- [x] **Leased domain name** - I did complete this part of the deliverable.
-- [x] **Server accessible** from my domain: [https://yourdomainnamehere.click](https://yourdomainnamehere.click) - I did complete this part of the deliverable.
+- [x] I completed the prerequisites for this deliverable (Simon deployed, GitHub link, Git commits).
+- [x] **HTML pages** - Created Login, Leads, and Pricing pages.
+- [x] **Proper HTML element usage** - Used semantic elements, forms, tables, headers, and navigation.
+- [x] **Links** - Added navigation and GitHub repository links.
+- [x] **Text** - Added descriptive application content and borrower information.
+- [x] **Third-party API placeholder** - Included a placeholder for external information.
+- [x] **Images** - Included application images and design references.
+- [x] **Login placeholder** - Created the initial login interface.
+- [x] **DB data placeholder** - Created sample borrower and mortgage lead information.
+- [x] **WebSocket placeholder** - Included a placeholder for real-time updates.
 
-## 🚀 HTML deliverable
-
-For this deliverable I did the following. I checked the box `[x]` and added a description for things I completed.
-
-- [x] I completed the prerequisites for this deliverable (Simon deployed, GitHub link, Git commits)
-- [x] **HTML pages** - I did complete this part of the deliverable.
-- [x] **Proper HTML element usage** - I did complete this part of the deliverable.
-- [x] **Links** - I did complete this part of the deliverable.
-- [x] **Text** - I did complete this part of the deliverable.
-- [x] **3rd party API placeholder** - I did complete this part of the deliverable.
-- [x] **Images** - I did complete this part of the deliverable.
-- [x] **Login placeholder** - I did complete this part of the deliverable.
-- [x] **DB data placeholder** - I did complete this part of the deliverable.
-- [x] **WebSocket placeholder** - I did complete this part of the deliverable.
-
-## 🚀 CSS deliverable
-
-For this deliverable I did the following. I checked the box `[x]` and added a description for things I completed.
-
-- [x] I completed the prerequisites for this deliverable (Simon deployed, GitHub link, Git commits)
-- [x] **Visually appealing colors and layout. No overflowing elements.** - I created a consistent professional design across the login, leads, and pricing pages using a slate and blue color palette, cards, styled forms, navigation, tables, buttons, and responsive table containers.
-- [x] **Use of a CSS framework** - I added Tailwind CSS and used Tailwind utilities for layout, Flexbox, Grid, spacing, and responsive behavior.
-- [x] **All visual elements styled using CSS** - I created a shared `main.css` stylesheet that styles the navigation, forms, inputs, buttons, cards, tables, links, borrower information, lender matrix, footer, and other application elements.
-- [x] **Responsive to window resizing using flexbox and/or grid display** - I used Flexbox and CSS Grid throughout the application. The pricing page changes between a three-column desktop layout, a two-column medium layout with the lender matrix underneath, and a single-column mobile layout.
-- [x] **Use of an imported font** - I imported the Inter font from Google Fonts and applied it throughout the application.
-- [x] **Use of different types of selectors including element, class, ID, and pseudo selectors** - I used element selectors such as `body` and `input`, class selectors such as `.content-card` and `.primary-button`, the `#app-title` ID selector, and pseudo selectors including `:hover`, `:focus`, `:checked`, and `:disabled`.
-
-## 🚀 React part 1: Routing deliverable
-
-For this deliverable I did the following. I checked the box `[x]` and added a description for things I completed.
-
-- [x] I completed the prerequisites for this deliverable (Simon deployed, GitHub link, Git commits)
-
-- [x] **Bundled using Vite** - I converted my existing HTML application into a React application using Vite. I configured the project to use React and installed the necessary dependencies. Vite is now used to run the development server and build the application for production.
-
-- [x] **Components** - I separated my application into reusable React components. I created individual components for the Login, Leads, and Pricing pages, along with shared components such as Navbar, Footer, PageLayout, and FormInput. I also created an AddLeadForm component that opens a popup where users can enter borrower information. I implemented temporary lead creation using React state, allowing new leads to appear in the table without a database.
-
-- [x] **Router** - I implemented React Router to navigate between the different pages of my application. The Login page is located at `/`, the Leads page at `/leads`, and the Pricing page at `/pricing`. Navigation now happens within the React application instead of loading separate HTML files.
-
-
-## 🚀 React part 2: Reactivity deliverable
-
-For this deliverable I did the following. I checked the box `[x]` and added a description for things I completed.
+## 🚀 CSS Deliverable
 
 - [x] I completed the prerequisites for this deliverable (Simon deployed, GitHub link, Git commits).
 
-- [x] **All functionality implemented or mocked out** - I implemented a functional mock login system that stores the username in localStorage, supports logout, and restricts access to application pages. Users can add mortgage leads, search through existing leads, and retain their lead information after refreshing the page. I also created an interactive underwriting guideline matrix that automatically evaluates lender eligibility based on property value, loan amount, credit score, LTV, loan purpose, loan product, and property type. The application identifies eligible and ineligible lenders and explains which requirements were not met. The lender guidelines are currently mocked and will be replaced with actual lender data in future deliverables.
+- [x] **Visually appealing colors and layout** - Created a consistent professional design across the Login, Leads, and Pricing pages using cards, styled forms, navigation, tables, buttons, and responsive containers.
 
-- [x] **Hooks** - I used React's `useState` hook to manage login information, borrower leads, search inputs, and loan scenario details. I used `useEffect` to automatically save leads to localStorage whenever they change. I also implemented conditional rendering and array methods such as `map` and `filter` to dynamically update the interface without refreshing the page.
+- [x] **Use of a CSS framework** - Added Tailwind CSS and used utility classes for layout, Flexbox, Grid, spacing, and responsive behavior.
 
+- [x] **All visual elements styled using CSS** - Created a shared `main.css` stylesheet that styles application elements.
 
-## 🚀 Service deliverable
+- [x] **Responsive to window resizing** - Used Flexbox and CSS Grid throughout the application. The pricing page adapts between desktop, tablet, and mobile layouts.
 
-For this deliverable I did the following. I checked the box `[x]` and added a description for things I completed.
+- [x] **Use of an imported font** - Imported the Inter font from Google Fonts.
 
-- [x] I completed the prerequisites for this deliverable (Simon deployed, GitHub link, Git commits)
-- [x] **Node.js/Express HTTP service** - I did complete this part of the deliverable.
-- [x] **Static middleware for frontend** - I did complete this part of the deliverable.
-- [x] **Calls to third party endpoints** - I did complete this part of the deliverable.
-- [x] **Backend service endpoints** - I did complete this part of the deliverable.
-- [x] **Frontend calls service endpoints** - I did complete this part of the deliverable.
-- [x] **Supports registration, login, logout, and restricted endpoint** - I did complete this part of the deliverable.
-- [x] **Uses BCrypt to hash passwords** - I did complete this part of the deliverable.
+- [x] **Different types of selectors** - Used element, class, ID, and pseudo selectors, including `:hover`, `:focus`, `:checked`, and `:disabled`.
 
+## 🚀 React Part 1: Routing Deliverable
 
-## 🚀 DB deliverable
+- [x] I completed the prerequisites for this deliverable (Simon deployed, GitHub link, Git commits).
 
-For this deliverable, I integrated MongoDB Atlas into my Mortgage startup application.
+- [x] **Bundled using Vite** - Converted the original HTML application into a React application using Vite.
 
-- [x] **Stores application data in MongoDB** - Mortgage leads are stored in the `startup.leads` collection. Users can create, retrieve, and delete leads through the Express API. Leads remain available after refreshing the page or restarting the backend.
-- [x] **Stores user credentials in MongoDB** - Registered users are stored in the `startup.users` collection. Passwords are hashed using BCrypt rather than stored as plaintext.
-- [x] **Authentication and sessions** - Users can register, log in, and log out. Login creates an HTTP-only cookie, and the database stores a hashed session token with an expiration date.
-- [x] **User-specific data** - Each lead is associated with its authenticated owner. Database queries filter leads by owner so users cannot access another user's leads.
-- [x] **Frontend integration** - React uses `fetch()` to communicate with the backend instead of relying on localStorage for persistent leads.
-- [x] **Lead management improvements** - Added validation, deletion, search, sorting, filtering, dashboard statistics, and CSV export.
-- [x] **Database configuration security** - MongoDB connection credentials are stored in `service/dbConfig.json`, which is excluded from Git.
+- [x] **Components** - Created reusable React components for Login, Leads, Pricing, Navbar, Footer, PageLayout, FormInput, and AddLeadForm.
 
-### MongoDB structure
+- [x] **Router** - Implemented React Router to navigate between application pages without reloading the entire website.
+
+### Application Routes
+
+| Route | Page |
+| --- | --- |
+| `/` | Login and registration |
+| `/leads` | Mortgage leads dashboard |
+| `/pricing` | Underwriting guideline matrix |
+
+## 🚀 React Part 2: Reactivity Deliverable
+
+- [x] I completed the prerequisites for this deliverable (Simon deployed, GitHub link, Git commits).
+
+- [x] **All functionality implemented or mocked out** - Implemented an initial mock login system, lead creation, searching, persistent localStorage data, and an interactive underwriting guideline matrix.
+
+- [x] **Hooks** - Used `useState`, `useEffect`, and other React functionality to manage application data and dynamically update the interface.
+
+The original mock authentication and localStorage implementation were subsequently replaced with Express and MongoDB Atlas.
+
+The underwriting matrix evaluates sample lender requirements based on property value, loan amount, credit score, LTV, loan purpose, loan product, and property type.
+
+## 🚀 Service Deliverable
+
+- [x] I completed the prerequisites for this deliverable (Simon deployed, GitHub link, Git commits).
+
+- [x] **Node.js/Express HTTP service** - Created an Express backend that handles authentication and mortgage lead management.
+
+- [x] **Static middleware for frontend** - Configured Express to serve the production React application.
+
+- [x] **Calls to third-party endpoints** - Integrated an external programming quote API.
+
+- [x] **Backend service endpoints** - Implemented REST API endpoints for authentication, loan products, and mortgage leads.
+
+- [x] **Frontend calls service endpoints** - React communicates with the backend using `fetch()`.
+
+- [x] **Registration, login, logout, and restricted endpoints** - Implemented user authentication and protected routes.
+
+- [x] **Uses BCrypt to hash passwords** - Passwords are hashed before being stored.
+
+## 🚀 DB Deliverable
+
+For this deliverable, I integrated MongoDB Atlas into the mortgage application.
+
+- [x] **Stores application data in MongoDB** - Mortgage leads are stored in the `startup.leads` collection and remain available after refreshing the page or restarting the backend.
+
+- [x] **Stores user credentials in MongoDB** - Registered users are stored in the `startup.users` collection. Passwords are hashed using BCrypt.
+
+- [x] **Authentication and sessions** - Login creates an HTTP-only cookie, and MongoDB stores a hashed session token with an expiration date.
+
+- [x] **User-specific data** - Each lead belongs to an authenticated owner. Database queries filter records by owner to prevent unauthorized access.
+
+- [x] **Frontend integration** - React retrieves persistent data through the Express API instead of localStorage.
+
+- [x] **Lead management improvements** - Added validation, deletion, searching, sorting, filtering, dashboard statistics, and CSV export.
+
+- [x] **Database configuration security** - MongoDB credentials are stored in `service/dbConfig.json`, which is excluded from Git.
+
+### MongoDB Structure
 
 Database: `startup`
 
 | Collection | Purpose |
 | --- | --- |
-| `users` | Stores email addresses, BCrypt password hashes, and session information |
-| `leads` | Stores mortgage leads associated with authenticated users |
+| `users` | Stores email addresses, BCrypt password hashes, and authentication sessions. |
+| `leads` | Stores mortgage leads associated with authenticated users. |
 
-### API endpoints
+### Database Security
+
+- Passwords are hashed using BCrypt.
+- Session tokens are hashed using SHA-256 before being stored.
+- Authentication cookies are HTTP-only and SameSite.
+- Production authentication cookies use the Secure attribute.
+- Sessions expire after seven days.
+- Login rotates the existing session token.
+- Lead ownership is determined by the authenticated user.
+- Database credentials are excluded from version control.
+- TLS certificate verification remains enabled.
+- Database indexes support uniqueness and efficient record retrieval.
+
+## 🚀 WebSocket Deliverable
+
+For this deliverable, I implemented real-time synchronization of mortgage leads across connected browser tabs.
+
+- [x] **Backend listens for WebSocket connections** - Created a WebSocket server using the `ws` package that shares the existing Express HTTP server through the `/ws` endpoint.
+
+- [x] **Frontend makes WebSocket connections** - Created a reusable React hook that establishes WebSocket connections, receives messages, and automatically reconnects when connections are interrupted.
+
+- [x] **Data sent over WebSocket connections** - The backend broadcasts events whenever mortgage leads are successfully created or deleted in MongoDB.
+
+- [x] **WebSocket data displayed** - The Leads dashboard displays connection status and activity notifications. Incoming events trigger synchronization of the leads table and dashboard statistics.
+
+- [x] **Application functionality implemented** - WebSocket events are connected to actual database operations rather than mocked data. Connections are authenticated, and notifications are restricted to the account that owns the corresponding leads.
+
+- [ ] **Final prerequisites and production verification** - Confirm final Git commits, production WebSocket connectivity, and end-to-end functionality after deployment.
+
+### WebSocket Features
+
+- Real-time lead creation notifications.
+- Real-time lead deletion notifications.
+- Automatic synchronization across browser tabs.
+- Live connection status indicators.
+- Automatic reconnection with backoff.
+- Ping/pong heartbeat monitoring.
+- Authentication using existing session cookies.
+- Account-specific event broadcasting.
+- Session validation for connected clients.
+- Protection against stale synchronization responses.
+- Duplicate submission prevention.
+- Connection cleanup when leaving the dashboard.
+- Automatic selection of WS or WSS.
+- Vite WebSocket proxy configuration.
+
+### WebSocket Events
+
+| Event | Description |
+| --- | --- |
+| `connected` | Indicates that an authenticated WebSocket connection has been established. |
+| `leadCreated` | Indicates that a new mortgage lead has been saved. |
+| `leadDeleted` | Indicates that an existing mortgage lead has been deleted. |
+
+### Example WebSocket Message
+
+```json
+{
+  "type": "leadCreated",
+  "message": "A new lead was added to your pipeline",
+  "timestamp": "2026-12-09T04:00:00.000Z"
+}
+```
+
+WebSocket notifications do not contain sensitive borrower information. When a notification arrives, the frontend retrieves the latest authorized lead records through the Express API.
+
+MongoDB remains the single source of truth for application data.
+
+## Application Architecture
+
+```mermaid
+flowchart TD
+    A[React Frontend] <-->|HTTP and WebSocket| B[Express Backend]
+    B <-->|Database Queries| C[MongoDB Atlas]
+    A -->|HTTP Request| D[Third-Party Quote API]
+    E[Caddy Reverse Proxy] <-->|HTTPS and WSS| A
+    E <--> B
+```
+
+### HTTP API Endpoints
 
 | Method | Endpoint | Description |
 | --- | --- | --- |
-| GET | `/api/health` | Check backend health |
-| GET | `/api/products` | Retrieve available loan products |
-| POST | `/api/auth/create` | Register a new user |
-| POST | `/api/auth/login` | Log in |
-| DELETE | `/api/auth/logout` | Log out |
-| GET | `/api/auth/me` | Check the authenticated user |
-| GET | `/api/leads` | Retrieve the current user's leads |
-| POST | `/api/leads` | Save a new lead |
-| DELETE | `/api/leads/:id` | Delete a lead owned by the current user |
+| GET | `/api/health` | Check backend health. |
+| GET | `/api/products` | Retrieve available loan products. |
+| POST | `/api/auth/create` | Register a new user. |
+| POST | `/api/auth/login` | Authenticate a user. |
+| DELETE | `/api/auth/logout` | Log out. |
+| GET | `/api/auth/me` | Retrieve the authenticated user. |
+| GET | `/api/leads` | Retrieve the current user's leads. |
+| POST | `/api/leads` | Create a mortgage lead. |
+| DELETE | `/api/leads/:id` | Delete an owned mortgage lead. |
 
-### Running locally
+### WebSocket Endpoint
 
-Install frontend and backend dependencies:
+| Protocol | Endpoint |
+| --- | --- |
+| Development | `ws://localhost:5173/ws` |
+| Production | `wss://startup.sugarsantillan.com/ws` |
+
+## Running Locally
+
+### Requirements
+
+- Node.js 22 or compatible version.
+- npm.
+- MongoDB Atlas account and database configuration.
+
+### Install Dependencies
 
 ```bash
 npm install
-cd service
-npm install
-cd ..
+npm install --prefix service
 ```
 
-Start the backend:
+### Configure MongoDB
+
+Create `service/dbConfig.json` using the structure provided in `service/dbConfig.json.example`.
+
+Provide valid MongoDB Atlas credentials and ensure the development computer is authorized through Atlas Network Access.
+
+Never commit database credentials to GitHub.
+
+### Start the Backend
 
 ```bash
 cd service
-node index.js
+npm start
 ```
 
-In a separate terminal, start React:
+The backend runs on port 4000.
+
+### Start the Frontend
+
+In a separate terminal, from the repository root:
 
 ```bash
 npm run dev
 ```
 
-The backend requires a valid local `service/dbConfig.json` configured for MongoDB Atlas. This file must never be committed to GitHub.
+Open:
 
-### Deployment
+http://localhost:5173
 
-**Application:** https://startup.sugarsantillan.com
+Vite forwards HTTP requests through `/api` and WebSocket connections through `/ws` to the backend.
 
-**GitHub:** https://github.com/sugar-s-santillan/startup
+## Testing
 
-**Simon:** https://simon.sugarsantillan.com
+### Production Build
 
-The MongoDB integration is implemented locally. Production deployment and verification must be completed separately.
+```bash
+npm run build
+```
 
+### Backend Tests
 
-## 🚀 WebSocket deliverable
+```bash
+npm test --prefix service
+```
 
-For this deliverable I did the following. I checked the box `[x]` and added a description for things I completed.
+### Live MongoDB Integration Tests
 
-- [ ] I completed the prerequisites for this deliverable (Simon deployed, GitHub link, Git commits)
-- [ ] **Backend listens for WebSocket connection** - I did complete this part of the deliverable.
-- [ ] **Frontend makes WebSocket connection** - I did complete this part of the deliverable.
-- [ ] **Data sent over WebSocket connection** - I did complete this part of the deliverable.
-- [ ] **WebSocket data displayed** - I did complete this part of the deliverable.
-- [ ] **Application is fully functional** - I did complete this part of the deliverable.
+```bash
+npm run test:db --prefix service
+```
 
+The live MongoDB tests require valid Atlas credentials and network access. Stop manually running backend processes before executing these tests.
 
+### WebSocket Verification
 
-### API endpoints
+The latest WebSocket review included five focused automated tests covering:
 
-| Method | Endpoint | Purpose |
-| --- | --- | --- |
-| GET | `/api/health` | Check backend status |
-| GET | `/api/products` | Retrieve loan products |
-| POST | `/api/auth/create` | Register a user |
-| POST | `/api/auth/login` | Authenticate a user |
-| DELETE | `/api/auth/logout` | Log out |
-| GET | `/api/auth/me` | Retrieve authenticated user |
-| GET | `/api/leads` | Retrieve mortgage leads |
-| POST | `/api/leads` | Create a mortgage lead |
+- WebSocket authentication.
+- Account isolation.
+- Event broadcasting.
+- Automatic reconnection.
+- Stale synchronization responses.
+- Vite WebSocket proxying.
 
-### Deployment
+All five focused tests passed. The production build and Git diff checks also passed.
 
-The application was deployed to AWS EC2 using the service deployment script.
+Three opt-in Atlas tests were skipped during the latest review. Live production Caddy and WSS verification remains pending.
 
-**Application:** https://startup.sugarsantillan.com
+### Manual Verification
 
-**GitHub:** https://github.com/sugar-s-santillan/startup
+To verify real-time functionality:
 
-**Local DB integration:** User accounts and mortgage leads now persist in MongoDB Atlas. The production site has not been updated by this work.
+1. Log in to the application.
+2. Open the Leads dashboard in two browser tabs.
+3. Confirm that both tabs display an active WebSocket connection.
+4. Create a fictional mortgage lead in one tab.
+5. Verify that the lead appears in the other tab automatically.
+6. Delete the lead and verify that both dashboards update.
+7. Verify that a separate account cannot receive another user's lead events.
+8. Interrupt the backend connection and verify automatic reconnection.
 
-### Local MongoDB setup and verification
+## Deployment
 
-Use Node.js 22. The existing dependencies include the official MongoDB driver; no additional packages are needed.
+The application is hosted on AWS EC2 using Caddy and PM2.
 
-1. Run `npm ci` in the repository root and `npm ci --prefix service` if dependencies are missing.
-2. Create `service/dbConfig.json` using the shape in `service/dbConfig.json.example`. Supply the existing Cluster0 hostname, Atlas database username, and password privately. The local file was securely copied from Simon DB; Simon itself was not changed. Never add this file or cookie jars to Git.
-3. In Atlas Database Access, ensure the database user has the necessary read/write and index permissions on `startup`. In Network Access, allow the development computer's public IP. Later, allow the EC2 outbound public IP for production. Do not disable TLS certificate verification or allow all IPs to solve a connection failure.
-4. Start the backend in one terminal: `cd service && npm start` (port 4000).
-5. In another terminal at the repository root, run `npm run dev`. Open the URL Vite prints; its `/api` proxy uses port 4000.
-6. Run `npm run build` for the production bundle. To run the live database tests, stop the manual backend first, then run `npm run test:db --prefix service`. The tests use ports 4000 and 5178 and automatically remove only their uniquely named fictional users/leads and stop their servers. Normal `npm test --prefix service` skips live Atlas access.
+### Deploy Startup
 
-Startup pings Atlas and creates indexes before accepting HTTP requests. The database name is fixed to `startup`, with `users` and `leads` collections; Simon's database remains separate. Unique indexes protect user emails and lead IDs, a sparse unique index supports token lookup, and an owner index supports lead queries. A new login replaces the previous session; sessions expire after seven days. Expiry is checked during authentication, without a TTL index that could delete user accounts.
+From the repository root:
 
-If startup fails, privately verify the configuration fields, Atlas user permissions and password, IP access list, SRV DNS resolution, and trusted CA certificates. Raw driver errors and connection strings are intentionally not logged. A restricted execution sandbox may block DNS/network access even when Atlas is correctly configured; the local verification succeeded with permitted network access.
+```bash
+bash deployService.sh -k ../cs260-key.pem -h sugarsantillan.com -s startup
+```
 
-### Local verification (November 17, 2026)
+The deployment script builds the React frontend, packages the backend, uploads the application to AWS, installs production dependencies, and restarts the PM2 service.
 
-- Live Atlas connection and index creation passed with TLS verification enabled.
-- Fictional registration, duplicate email rejection, BCrypt hash verification, login, current-user lookup, token rotation, expiration, logout, and unauthorized rejection passed.
-- Lead creation, all response fields, forged-owner override, second-user isolation, and user/session/lead persistence across backend restart passed. Unsupported lead mutation endpoints return 404; no update/delete lead endpoints existed previously.
-- Vite served the frontend, and login/lead requests through its development proxy passed. Production Secure cookie behavior passed; `npm run build` passed. Interactive browser layout/form testing remains a manual review step.
-- Test records were removed and test servers stopped. No commits, pushes, AWS changes, or deployments were performed.
+### Production URLs
 
-### Review and later submission
+- Startup: https://startup.sugarsantillan.com
+- Simon: https://simon.sugarsantillan.com
+- GitHub: https://github.com/sugar-s-santillan/startup
 
-Suggested future commits, after reviewing diffs:
+## Future Improvements
 
-1. Protect local database secrets and cookie jars; add the MongoDB connection module and dependency/lockfile changes.
-2. Persist users and expiring hashed sessions, and scope persistent leads to their owners.
-3. Add the opt-in live Atlas integration test and test scripts.
-4. Document DB verification and prepare deployment packaging.
+- Integration with actual lender underwriting guidelines.
+- Additional loan products and qualification criteria.
+- Lead editing functionality.
+- More detailed borrower profiles.
+- Advanced loan qualification calculations.
+- Role-based access control.
+- Shared team workspaces.
+- Additional real-time activity notifications.
+- Authentication rate limiting.
+- Pagination for larger lead datasets.
 
-Before deploying later: review these changes, verify the current Canvas rubric and Simon DB prerequisite, make meaningful commits and push only when authorized, verify EC2 Atlas access and Node compatibility, and deploy using `deployService.sh` only when authorized. The script now packages an explicit set of JSON files under restrictive permissions and restarts PM2 with `NODE_ENV=production` so Secure cookies are enabled. The script was syntax-checked but has not been run against AWS. Verify HTTPS registration/login/logout and lead persistence at `startup.sugarsantillan.com`, complete the prerequisite checkbox, and submit the required URLs in Canvas.
+## AI Usage
 
-Potential hardening beyond the DB deliverable: login rate limiting, stronger email/password policy, pagination and stricter lead value/length limits, and a startup-specific least-privilege Atlas account rather than shared Simon credentials. The removed tracked `service/cookies.txt` should remain deleted in the later commit; ignoring a path does not remove its historical copies. Review any previously published session cookies and invalidate them if still active. WebSocket work remains a later deliverable.
+AI tools were used throughout the development process to assist with code generation, debugging, documentation, design improvements, and automated testing.
+
+The project provided practical experience with frontend development, backend services, database integration, authentication, deployment, and real-time communication.
