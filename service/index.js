@@ -265,6 +265,12 @@ apiRouter.delete('/leads/:id', verifyAuth, async (req, res) => {
   }
 
   res.status(204).end();
+
+  void broadcastToOwner(wss, req.user.email, {
+    type: 'leadDeleted',
+    message: 'A lead was removed from your pipeline',
+    timestamp: new Date().toISOString(),
+  });
 });
 
 // ----------------------------------
