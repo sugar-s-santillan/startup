@@ -1,6 +1,8 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
-export default function useWebSocket() {
+export default function useWebSocket(onMessage) {
+  const messageHandler = useRef(onMessage);
+  messageHandler.current = onMessage;
   const [status, setStatus] = useState('connecting');
   const [lastMessage, setLastMessage] = useState(null);
 
@@ -8,6 +10,7 @@ export default function useWebSocket() {
     let socket;
     let reconnectTimer;
     let active = true;
+    let attempts = 0;
 
     function connect() {
       if (!active) return;
@@ -22,7 +25,10 @@ export default function useWebSocket() {
       );
 
       socket.onopen = () => {
-        if (active) setStatus('connected');
+        if (active) {
+          attempts = 0;
+          setStatus('connected');
+        }
       };
 
       socket.onmessage = (event) => {
@@ -31,6 +37,7 @@ export default function useWebSocket() {
         try {
           const message = JSON.parse(event.data);
           setLastMessage(message);
+          messageHandler.current?.(message);
         } catch {
           console.error('Invalid WebSocket message');
         }
@@ -41,7 +48,7 @@ export default function useWebSocket() {
 
         setStatus('disconnected');
 
-        reconnectTimer = setTimeout(connect, 3000);
+        reconnectTimer = setTimeout(connect, Math.min(30000, 1000 * 2 ** attempts++) + Math.random() * 500);
       };
 
       socket.onerror = () => {

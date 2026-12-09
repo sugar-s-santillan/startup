@@ -1,10 +1,11 @@
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 
 import PageLayout from '../components/PageLayout.jsx';
 import AddLeadForm from '../components/AddLeadForm.jsx';
 
 import Icon from '../components/Icon.jsx';
+import useWebSocket from '../hooks/useWebSocket.js';
 
 export default function Leads() {
   const navigate = useNavigate();
@@ -34,101 +35,63 @@ export default function Leads() {
     return false;
   }
 
-  // Load saved leads from MongoDB.
-  useEffect(() => {
-    let active = true;
+  const mountedRef = useRef(true);
+  const requestRef = useRef(null);
+  const mutationRef = useRef(false);
 
-    async function loadLeads() {
-      try {
-        const response = await fetch('/api/leads', {
-          credentials: 'same-origin',
-        });
-
-        if (response.status === 401) {
-          navigate('/', { replace: true });
-          return;
-        }
-
-        if (!response.ok) {
-          throw new Error('Unable to load leads.');
-        }
-
-        const data = await response.json();
-
-        if (active) {
-          setLeads(data);
-          setError('');
-        }
-      } catch (err) {
-        if (active) setError(err.message);
-      } finally {
-        if (active) setLoading(false);
+  // Every snapshot uses the same cancellation path, including reconnects and writes.
+  const refreshLeads = useCallback(async () => {
+    if (!mountedRef.current) return;
+    requestRef.current?.abort();
+    const controller = new AbortController();
+    requestRef.current = controller;
+    try {
+      const response = await fetch('/api/leads', {
+        credentials: 'same-origin',
+        cache: 'no-store',
+        signal: controller.signal,
+      });
+      if (controller.signal.aborted) return;
+      if (response.status === 401) {
+        navigate('/', { replace: true });
+        return;
       }
-    }
-
-    async function loadQuote() {
-      try {
-        const response = await fetch('https://quote.cs260.click');
-        if (!response.ok) return;
-
-        const data = await response.json();
-        if (active) setQuote(data.quote || '');
-      } catch {
-        // Quotes are optional.
+      if (!response.ok) throw new Error('Unable to load leads.');
+      const data = await response.json();
+      if (!controller.signal.aborted) {
+        setLeads(data);
+        setError('');
       }
+    } catch (err) {
+      if (!controller.signal.aborted) setError(err.message);
+    } finally {
+      if (!controller.signal.aborted) setLoading(false);
     }
-
-    loadLeads();
-    loadQuote();
-
-    return () => {
-      active = false;
-    };
   }, [navigate]);
 
-  // Refresh leads when the WebSocket connects or reports a change.
+  const { status, lastMessage } = useWebSocket((message) => {
+    if (['connected', 'leadCreated', 'leadDeleted'].includes(message.type)) {
+      void refreshLeads();
+    }
+  });
+
   useEffect(() => {
-    if (!lastMessage) return;
-
-    if (!['connected', 'leadCreated', 'leadDeleted'].includes(lastMessage.type)) {
-      return;
-    }
-
+    mountedRef.current = true;
+    void refreshLeads();
     const controller = new AbortController();
-
-    async function synchronizeLeads() {
-      try {
-        const response = await fetch('/api/leads', {
-          credentials: 'same-origin',
-          signal: controller.signal,
-        });
-
-        if (response.status === 401) {
-          navigate('/', { replace: true });
-          return;
-        }
-
-        if (!response.ok) {
-          throw new Error('Unable to synchronize leads.');
-        }
-
+    fetch('https://quote.cs260.click', { signal: controller.signal })
+      .then(async (response) => {
+        if (!response.ok) return;
         const data = await response.json();
-
-        if (!controller.signal.aborted) {
-          setLeads(data);
-          setError('');
-        }
-      } catch (err) {
-        if (err.name !== 'AbortError') {
-          setError(err.message);
-        }
-      }
-    }
-
-    synchronizeLeads();
-
-    return () => controller.abort();
-  }, [lastMessage, navigate]);
+        if (!controller.signal.aborted) setQuote(data.quote || '');
+      })
+      .catch(() => {}); // Quotes are optional.
+    return () => {
+      mountedRef.current = false;
+      requestRef.current?.abort();
+      controller.abort();
+    };
+  }, [refreshLeads]);
 
   // Calculate dashboard statistics.
   const statistics = useMemo(() => {
@@ -195,6 +158,9 @@ export default function Leads() {
 
   // Create a lead in MongoDB.
   async function handleAddLead(newLead) {
+    if (mutationRef.current) return;
+    mutationRef.current = true;
+    requestRef.current?.abort();
     setError('');
 
     try {
@@ -217,21 +183,22 @@ export default function Leads() {
         throw new Error(data.msg || 'Unable to save lead.');
       }
 
-      setLeads((previous) => [
-        ...previous.filter((lead) => lead.id !== data.id),
-        data,
-      ]);
+      await refreshLeads();
 
       setShowAddLead(false);
     } catch (err) {
       setError(err.message);
       throw err;
+    } finally {
+      mutationRef.current = false;
     }
   }
 
   // Delete a lead from MongoDB.
   async function handleDeleteLead(id) {
-    if (deletingId !== null) return;
+    if (mutationRef.current) return;
+    mutationRef.current = true;
+    requestRef.current?.abort();
 
     setDeletingId(id);
     setError('');
@@ -247,16 +214,15 @@ export default function Leads() {
 
       if (handleUnauthorized(response)) return;
 
-      if (!response.ok) {
+      if (!response.ok && response.status !== 404) {
         throw new Error('Unable to delete lead.');
       }
 
-      setLeads((previous) =>
-        previous.filter((lead) => lead.id !== id)
-      );
+      await refreshLeads();
     } catch (err) {
       setError(err.message);
     } finally {
+      mutationRef.current = false;
       setDeletingId(null);
     }
   }
